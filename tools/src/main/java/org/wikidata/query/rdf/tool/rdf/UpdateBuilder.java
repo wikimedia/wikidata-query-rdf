@@ -162,7 +162,13 @@ public class UpdateBuilder {
             StringBuilder sb = new StringBuilder(l.getLabel().length() * 2);
 
             sb.append('"');
-            sb.append(l.getLabel().replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n"));
+            // SPARQL doesn't accept a raw backslash, double quote, line feed
+            // or carriage return in a double-quoted string literal
+            sb.append(l.getLabel()
+                    .replace("\\", "\\\\")
+                    .replace("\"", "\\\"")
+                    .replace("\n", "\\n")
+                    .replace("\r", "\\r"));
             sb.append('"');
 
             if (l.getLanguage() != null) {

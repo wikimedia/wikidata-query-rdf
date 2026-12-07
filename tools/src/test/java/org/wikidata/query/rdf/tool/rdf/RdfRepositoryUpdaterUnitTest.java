@@ -26,6 +26,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.runners.MockitoJUnitRunner;
 import org.openrdf.model.Statement;
+import org.openrdf.model.impl.LiteralImpl;
 import org.wikidata.query.rdf.common.uri.UrisScheme;
 import org.wikidata.query.rdf.common.uri.UrisSchemeFactory;
 import org.wikidata.query.rdf.tool.rdf.client.RdfClient;
@@ -73,6 +74,22 @@ public class RdfRepositoryUpdaterUnitTest {
         assertThat(result.getExpectedMutations()).isEqualTo(2);
         assertThat(result.getActualSharedElementsMutations()).isEqualTo(1);
         assertThat(result.getPossibleSharedElementMutations()).isEqualTo(1);
+    }
+
+    @Test
+    public void testInsertLiteralWithCarriageReturn() {
+        ConsumerPatch patch = new ConsumerPatch(
+                Arrays.asList(statement("uri:a", "uri:b", new LiteralImpl("x\ry", "fi"))),
+                statements(), statements(), statements(), entityIdsToDelete, entitiesToReconcile);
+        when(client.update(anyString())).thenReturn(1, 1);
+        RdfRepositoryUpdater rdfRepositoryUpdater = new RdfRepositoryUpdater(client, urisScheme);
+        rdfRepositoryUpdater.applyPatch(patch, avgEventTime);
+        ArgumentCaptor<String> captor = ArgumentCaptor.forClass(String.class);
+        verify(client, times(2)).update(captor.capture());
+
+        assertThat(captor.getAllValues()).containsExactly(
+                "PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nINSERT DATA {\n<uri:a> <uri:b> \"x\\ry\"@fi .\n};\n",
+                avgEventTimeUpdate);
     }
 
     @Test
