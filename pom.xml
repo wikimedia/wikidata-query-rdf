@@ -73,7 +73,7 @@
 
     <properties>
         <apache-commons-io.version>2.7</apache-commons-io.version>
-        <blazegraph.version>2.1.6-wmf.1</blazegraph.version>
+        <blazegraph.version>2.1.6-wmf.2</blazegraph.version>
 
         <developerConnection>scm:git:ssh://gerrit.wikimedia.org:29418/wikidata/query/rdf</developerConnection>
         <eventutilities.version>1.4.6</eventutilities.version>
